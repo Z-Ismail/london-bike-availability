@@ -1,4 +1,4 @@
-data/
+/data/
 .venv/
 __pycache__/
 *.egg-info/
@@ -9,5 +9,5 @@ dbt/dbt_packages/
 *.tfstate*
 *.tfvars
 .env
-logs/
+/logs/
 models/model_*.json
