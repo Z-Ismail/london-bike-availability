@@ -1,0 +1,21 @@
+name: bikes
+version: "0.1.0"
+profile: bikes
+model-paths: [models]
+macro-paths: [macros]
+test-paths: [tests]
+vars:
+  # Earlier counts sit behind a 19-day gap in the archive.
+  start_at: "2024-11-21 00:00:00"
+  # A dock whose count hasn't moved for this long is treated as closed.
+  closed_after_hours: 72
+  # How many earlier days of the same kind make up "usual".
+  usual_days: 20
+models:
+  bikes:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+flags:
+  send_anonymous_usage_stats: false

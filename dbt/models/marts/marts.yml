@@ -1,0 +1,25 @@
+version: 2
+models:
+  - name: docks
+    columns:
+      - name: dock_id
+        data_tests: [unique, not_null]
+  - name: near_docks
+    columns:
+      - name: near_dock_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('docks'), field: dock_id}
+  - name: slots
+    columns:
+      - name: slot_at
+        data_tests: [unique, not_null]
+      - name: slot_of_day
+        data_tests: [not_null]
+  - name: dock_counts_10min
+    description: One row per dock per 10 minutes.
+  - name: dock_features
+    description: One row per open dock per 10 minutes, 6:00 to 22:50, with five or more earlier days.
+    columns:
+      - name: bikes
+        data_tests: [not_null]

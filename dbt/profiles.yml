@@ -1,0 +1,20 @@
+bikes:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('BIKES_DB', '../data/bikes.duckdb') }}"
+      threads: 1
+      settings:
+        memory_limit: "{{ env_var('BIKES_MEMORY', '10GB') }}"
+        preserve_insertion_order: false
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', '') }}"
+      role: BIKES_BUILDER
+      warehouse: BIKES_WH
+      database: BIKES
+      schema: MAIN
+      threads: 4

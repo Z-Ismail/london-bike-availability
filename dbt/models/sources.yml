@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: dock_counts
+        description: One row each time a dock's count changed. From CityBikes, and later our own copy.
