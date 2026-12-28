@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will there be a bike?</title>
+<meta name="description" content="The chance that a London cycle hire dock will have a bike when you get there.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚲</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Will there be a bike?</h1>
+  <p class="lead">Pick a Santander Cycles dock. See the chance it has a bike when you get there.</p>
+
+  <form id="ask" autocomplete="off">
+    <div class="field">
+      <label for="dock">Dock</label>
+      <input id="dock" type="search" placeholder="Street or area, such as Waterloo" role="combobox"
+        aria-expanded="false" aria-controls="matches" aria-autocomplete="list">
+      <ul id="matches" role="listbox" aria-label="Matching docks" hidden></ul>
+    </div>
+    <button type="button" id="locate">Use the dock nearest me</button>
+    <fieldset>
+      <legend>I'll be there in</legend>
+      <label><input type="radio" name="minutes" value="30" checked><span>30 minutes</span></label>
+      <label><input type="radio" name="minutes" value="60"><span>60 minutes</span></label>
+    </fieldset>
+  </form>
+
+  <p id="message" role="status">Loading live bike counts…</p>
+
+  <section id="answer" aria-live="polite" hidden>
+    <h2 id="place"></h2>
+    <p id="chance"><strong></strong> <span></span></p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <p id="now"></p>
+    <div id="others" hidden>
+      <h3>Nearby docks</h3>
+      <ul></ul>
+    </div>
+  </section>
+
+  <section id="record" hidden>
+    <h2>How often is it right?</h2>
+    <p id="record-lead"></p>
+    <table>
+      <thead><tr><th scope="col">How you decide a dock will run out</th><th scope="col">30 min</th><th scope="col">60 min</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="record-note"></p>
+  </section>
+
+  <footer>
+    <p>Powered by TfL Open Data. Past counts from CityBikes contributors, available from <a href="https://data.citybik.es">data.citybik.es</a>. Not run or endorsed by TfL.</p>
+    <p id="age"></p>
+  </footer>
+</main>
+</body>
+</html>

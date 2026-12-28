@@ -1,13 +1,12 @@
 """Train on the past, tune on the next month, score on the weeks after that."""
 
 import json
-import pickle
 from pathlib import Path
 
 import duckdb
 import numpy as np
 
-from bikes import evaluate
+from bikes import evaluate, export
 from bikes.model import HORIZONS, Model, inputs
 
 # Exploring the idea used the October and November weeks, so this score guides choices.
@@ -65,7 +64,8 @@ def run(db: Path, folder: Path, minutes: int, keep: float = 0.2, threads: int = 
         },
     }
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"model_{minutes}.pkl").write_bytes(pickle.dumps(model))
+    (folder / f"cases_{minutes}.json").write_text(json.dumps(export.browser_cases(model, x)))
+    (folder / f"model_{minutes}.json").write_text(json.dumps(model.export()))
     (folder / f"report_{minutes}.json").write_text(json.dumps(report, indent=2))
     return report
 

@@ -9,3 +9,5 @@ dbt/dbt_packages/
 *.tfstate*
 *.tfvars
 .env
+logs/
+models/model_*.json

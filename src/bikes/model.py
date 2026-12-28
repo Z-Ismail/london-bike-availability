@@ -10,10 +10,14 @@ HORIZONS = (30, 60)
 
 
 def inputs(minutes: int) -> list[str]:
+    """Everything here is in one live reading or can be worked out in advance.
+
+    So a phone can make the prediction by itself, without a server that remembers the last hour.
+    Adding the last hour's changes and yesterday's count helped by less than one point.
+    """
     return [
-        "bikes", "spaces", "change_10", "change_30", "change_60", "near_bikes",
-        "usual_bikes", f"usual_change_{minutes}", f"usual_empty_{minutes}",
-        f"yesterday_{minutes}", "slot_of_day", "weekday",
+        "bikes", "spaces", "near_bikes", "usual_bikes", f"usual_change_{minutes}",
+        f"usual_empty_{minutes}", "slot_of_day", "weekday",
     ]  # fmt: skip
 
 
@@ -42,7 +46,7 @@ class Rule:
     def fit(self, x: pd.DataFrame, empty: np.ndarray) -> "Rule":
         self.average = float(empty.mean())
         groups = self._groups(x).assign(empty=empty)
-        seen = groups.groupby(["expected", "hours", "empty_now"]).empty.agg(["sum", "count"])
+        seen = groups.groupby(["expected", "hours", "empty_now"])["empty"].agg(["sum", "count"])
         # Pull groups with few examples towards the average.
         self.table = ((seen["sum"] + 20 * self.average) / (seen["count"] + 20)).rename("chance")
         return self
@@ -81,7 +85,7 @@ class Model:
                 "verbose": -1,
             },  # fmt: skip
             train,
-            num_boost_round=1000,
+            num_boost_round=200,
             valid_sets=[data(x_tune, empty_tune, reference=train)],
             callbacks=[lgb.early_stopping(40, verbose=False)],
         )
@@ -90,3 +94,38 @@ class Model:
     def predict(self, x: pd.DataFrame) -> np.ndarray:
         raw = self.trees.predict(x[inputs(self.minutes)], raw_score=True)
         return 1 / (1 + np.exp(-(logit(self.rule.predict(x)) + raw)))
+
+    def export(self) -> dict:
+        """The whole model as plain numbers, for the browser."""
+        trees = [_flatten(t["tree_structure"]) for t in self.trees.dump_model()["tree_info"]]
+        rule = {f"{e},{h},{int(z)}": round(p, 7) for (e, h, z), p in self.rule.table.items()}
+        return {
+            "minutes": self.minutes,
+            "inputs": inputs(self.minutes),
+            "rule": {"average": self.rule.average, "chance": rule},
+            "trees": trees,
+        }
+
+
+def _flatten(root: dict) -> list[list]:
+    """Splits as [input, threshold, left, right, missing goes left]; leaves as [value]."""
+    nodes: list[list] = []
+
+    def add(node: dict) -> int:
+        here = len(nodes)
+        nodes.append([])
+        if "leaf_value" in node:
+            nodes[here] = [round(node["leaf_value"], 7)]
+            return here
+        if node["decision_type"] != "<=":
+            raise ValueError("only numeric splits can be exported")
+        left, right = add(node["left_child"]), add(node["right_child"])
+        # With no missing values in training, LightGBM reads a missing value as 0.
+        missing_left = (
+            node["default_left"] if node["missing_type"] == "NaN" else 0 <= node["threshold"]
+        )
+        nodes[here] = [node["split_feature"], node["threshold"], left, right, int(missing_left)]
+        return here
+
+    add(root)
+    return nodes
