@@ -36,7 +36,10 @@ def load_snowflake(archive: Path) -> int:
         schema="RAW",
     ) as con:
         run = con.cursor().execute
-        run("create stage if not exists archive file_format = (type = parquet)")
+        # Without use_logical_type, Snowflake reads the files' microseconds as seconds.
+        run(
+            "create or replace stage archive file_format = (type = parquet use_logical_type = true)"
+        )
         for path in files:
             run(f"put 'file://{path.resolve()}' @archive auto_compress = false")
         run(
