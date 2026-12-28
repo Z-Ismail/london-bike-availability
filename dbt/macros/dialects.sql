@@ -37,3 +37,8 @@
 {% macro last_known(column) %}{{ return(adapter.dispatch('last_known')(column)) }}{% endmacro %}
 {% macro duckdb__last_known(column) %}last_value({{ column }} ignore nulls){% endmacro %}
 {% macro snowflake__last_known(column) %}last_value({{ column }}) ignore nulls{% endmacro %}
+
+{# Snowflake averages whole numbers to a fixed few decimal places, so it needs them as doubles. #}
+{% macro mean(value) %}{{ return(adapter.dispatch('mean')(value)) }}{% endmacro %}
+{% macro duckdb__mean(value) %}avg({{ value }}){% endmacro %}
+{% macro snowflake__mean(value) %}avg(({{ value }})::double){% endmacro %}

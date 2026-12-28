@@ -15,8 +15,8 @@ with counts as (
         s.slot_of_day,
         s.weekday,
         -- Averages over earlier days only, so today never feeds its own "usual".
-        avg(c.bikes) over {{ earlier_days }} as usual_bikes,
-        avg(case when c.bikes = 0 then 1.0 when c.bikes > 0 then 0.0 end) over {{ earlier_days }}
+        {{ mean('c.bikes') }} over {{ earlier_days }} as usual_bikes,
+        {{ mean('case when c.bikes = 0 then 1.0 when c.bikes > 0 then 0.0 end') }} over {{ earlier_days }}
             as usual_empty,
         count(c.bikes) over {{ earlier_days }} as usual_days
     from {{ ref('dock_counts_10min') }} as c
@@ -27,7 +27,7 @@ near as (
     select
         n.dock_id,
         c.slot_at,
-        avg(c.bikes) as near_bikes
+        {{ mean('c.bikes') }} as near_bikes
     from {{ ref('near_docks') }} as n
     inner join {{ ref('dock_counts_10min') }} as c on n.near_dock_id = c.dock_id
     group by 1, 2
