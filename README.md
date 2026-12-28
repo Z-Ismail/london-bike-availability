@@ -6,6 +6,8 @@ This predicts the chance that a dock will have a bike in 30 or 60 minutes. It le
 counts at about 800 London docks. The model runs inside the web page, using TfL's live counts, so there
 is no server to look after.
 
+**Try it:** https://london-bike-availability.vercel.app
+
 ## How often is it right?
 
 It was tested on 1 October to 12 November 2026, on weeks it hadn't trained on. The test covers docks that

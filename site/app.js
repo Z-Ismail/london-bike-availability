@@ -213,7 +213,7 @@ function record(results) {
   );
   const near = half.calibration.reduce((a, b) => (Math.abs(b.said - 0.15) < Math.abs(a.said - 0.15) ? b : a));
   $("#record-note").textContent =
-    `The percentages can be taken at face value: when it gave a ${pct(1 - near.said)} chance of a bike, there was one ${pct(1 - near.happened)} of the time.`;
+    `The percentages can be taken at face value: when it put the chance of a bike at ${pct(1 - near.said)}, there was one ${pct(1 - near.happened)} of the time.`;
   $("#record").hidden = false;
 }
 
