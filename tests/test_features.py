@@ -26,7 +26,7 @@ def made_up(days=16, future_bikes=None):
             if future_bikes is not None and at > CUT:
                 bikes = future_bikes + step % 2
             rows.append((dock, dock, 51.5 + i / 1000, -0.1, bikes, 10 - bikes, at))
-    names = ["nuid", "name", "latitude", "longitude", "bikes", "free", "timestamp"]
+    names = ["nuid", "name", "latitude", "longitude", "bikes", "free", "observed_at"]
     return pd.DataFrame(rows, columns=names)
 
 

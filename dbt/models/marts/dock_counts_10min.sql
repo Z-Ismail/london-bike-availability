@@ -1,3 +1,6 @@
+{% set so_far -%}
+    (partition by docks.dock_id order by slots.slot_at rows between unbounded preceding and current row)
+{%- endset %}
 -- What each dock showed at each slot. Counts are empty while the feed was down or the dock was closed.
 with observed as (
     select
@@ -17,16 +20,12 @@ filled as (
         docks.dock_id,
         slots.slot_at,
         slots.feed_working,
-        last_value(observed.bikes ignore nulls) over w as bikes,
-        last_value(observed.spaces ignore nulls) over w as spaces,
-        last_value(observed.observed_at ignore nulls) over w as changed_at
+        {{ last_known("observed.bikes") }} over {{ so_far }} as bikes,
+        {{ last_known("observed.spaces") }} over {{ so_far }} as spaces,
+        {{ last_known("observed.observed_at") }} over {{ so_far }} as changed_at
     from {{ ref('docks') }} as docks
     cross join {{ ref('slots') }} as slots
     left join observed on docks.dock_id = observed.dock_id and slots.slot_at = observed.slot_at
-    window w as (
-        partition by docks.dock_id order by slots.slot_at
-        rows between unbounded preceding and current row
-    )
 ),
 
 judged as (

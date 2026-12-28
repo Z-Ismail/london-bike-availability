@@ -33,3 +33,7 @@
 {% macro snowflake__london_time(column) -%}
     convert_timezone('UTC', 'Europe/London', {{ column }})
 {%- endmacro %}
+
+{% macro last_known(column) %}{{ return(adapter.dispatch('last_known')(column)) }}{% endmacro %}
+{% macro duckdb__last_known(column) %}last_value({{ column }} ignore nulls){% endmacro %}
+{% macro snowflake__last_known(column) %}last_value({{ column }}) ignore nulls{% endmacro %}
