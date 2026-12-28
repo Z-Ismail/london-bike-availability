@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How often is it right? Will there be a bike?</title>
+<meta name="description" content="How often the bike predictions were right, tested on weeks the model hadn't trained on.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="accuracy.js"></script>
+</head>
+<body>
+<main class="record">
+  <a href="./">Back to the map</a>
+  <h1>When it says a dock will run out, how often is it right?</h1>
+  <div class="ahead" role="group" aria-label="How far ahead">
+    <button type="button" aria-pressed="true">30 minutes ahead</button>
+    <button type="button" aria-pressed="false">60 minutes ahead</button>
+  </div>
+  <div id="ways"></div>
+  <p class="note">Each circle is one warning out of 100. Filled ones were right: the dock was empty when it said it would be. Engineers call this precision.</p>
+  <p id="hard"></p>
+  <p id="face"></p>
+  <p class="note" id="when"></p>
+</main>
+</body>
+</html>

@@ -7,6 +7,7 @@ import duckdb
 import numpy as np
 
 FIRST_SLOT, LAST_SLOT = 36, 143  # 6:00 to 23:50
+REPLAY_DAY = "2026-11-10"  # the last Tuesday in the archive, with no gaps
 BIKES_SCALE, EMPTY_SCALE, UNKNOWN = 4, 250, 255
 
 
@@ -76,12 +77,33 @@ def usual(con: duckdb.DuckDBPyConnection, days: int = 20) -> tuple[dict, bytes]:
     return info, packed.tobytes()
 
 
+def replay(con: duckdb.DuckDBPyConnection, info: dict, day: str) -> bytes:
+    """One real day of counts, a byte per dock and slot, in the page's dock order."""
+    place = {dock["id"]: i for i, dock in enumerate(info["docks"])}
+    counts = np.full((len(place), LAST_SLOT - FIRST_SLOT + 1), UNKNOWN, np.uint8)
+    rows = con.execute(
+        """
+        select c.dock_id, s.slot_of_day, c.bikes
+        from dock_counts_10min c join slots s using (slot_at)
+        where s.london_date = ? and s.slot_of_day between ? and ? and c.bikes is not null
+        """,
+        [day, FIRST_SLOT, LAST_SLOT],
+    ).fetchall()
+    for dock, slot, bikes in rows:
+        if dock in place:
+            counts[place[dock], int(slot) - FIRST_SLOT] = min(bikes, UNKNOWN - 1)
+    return counts.tobytes()
+
+
 def page_data(db: Path, models: Path, site: Path) -> None:
     site.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(db), read_only=True) as con:
         info, packed = usual(con)
+        info["replay_date"] = REPLAY_DAY
+        counts = replay(con, info, REPLAY_DAY)
     (site / "docks.json").write_text(json.dumps(info, separators=(",", ":")))
     (site / "usual.bin").write_bytes(packed)
+    (site / "replay.bin").write_bytes(counts)
     results = []
     for path in sorted(models.glob("model_*.json")):
         model = json.loads(path.read_text())

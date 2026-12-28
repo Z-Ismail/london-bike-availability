@@ -47,6 +47,9 @@ export function londonClock(date) {
   };
 }
 
+/** Whether there are predictions at this time. The model learned from 6am to 11pm only. */
+export const predicting = ({ slot }) => slot >= 36 && slot <= 137;
+
 /** The usual count and share of days empty, for one dock, kind of day and slot. */
 export function usualAt(info, packed, dockIndex, weekend, slot) {
   const s = slot - info.first_slot;
