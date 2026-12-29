@@ -8,7 +8,9 @@ import { addDays, dayOf, outcomes, score, weekOf } from "./score.js";
 const file = (path) => readFileSync(new URL(path, import.meta.url));
 
 export async function withDb(work) {
-  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  // Say outright that the certificate must be checked, so a driver update can't loosen it.
+  const url = process.env.DATABASE_URL.replace("sslmode=require", "sslmode=verify-full");
+  const db = new pg.Client({ connectionString: url });
   await db.connect();
   try {
     return await work(db);
