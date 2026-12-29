@@ -3,8 +3,8 @@
 You're half an hour from a Santander Cycles dock that shows two bikes. Will one still be there when you arrive?
 
 This predicts the chance that a dock will have a bike in 30 or 60 minutes. It learned from two years of
-counts at about 800 London docks. The model runs inside the web page, using TfL's live counts, so there
-is no server to look after.
+counts at about 800 London docks. The model runs inside the web page, using TfL's live counts, so
+predictions don't need a server. A small scheduled job saves what the page says, to check it later.
 
 The page is a 3D map of London. Each column is a dock: taller for more bikes, turning from blue to orange as
 it gets likelier to run out. Between 11pm and 6am there are no predictions, so it replays the real counts from
@@ -29,7 +29,7 @@ Each method gives as many warnings as there were empty docks. Engineers call thi
   30 minutes, and 5.9% at 60. Engineers call this measure the Brier score.
 - **Its percentages can be taken at face value.** When it gave an 85% chance of a bike, there was one 84% of the time.
 - **This isn't the final test.** These weeks also guided some choices along the way. The final score will come
-  from weeks after 13 November 2026, run once.
+  from the page's own live predictions, 4 to 31 January 2027, run once. The rules are in `docs/plan.md`.
 
 ## How it works
 
@@ -38,12 +38,19 @@ Each method gives as many warnings as there were empty docks. Engineers call thi
    the feed was down or a dock was closed.
 3. **Train:** LightGBM starts from the simple rule's answer and learns where that rule goes wrong.
 4. **Predict:** the trained model is exported as plain numbers, and the page runs it with a live reading from TfL.
-5. **Score:** `scripts/collect.mjs` logs what the page would have said, and `scripts/score.mjs` checks it later.
+5. **Record:** every 15 minutes, a scheduled job saves the live counts and what the page would say about them.
+6. **Check:** each night, every prediction is compared with the reading nearest its arrival time, at most
+   5 minutes off. The simple rule is scored on the same docks.
+
+The job runs on Vercel and saves to Postgres on Neon, both on free plans. It sets a reading aside, and says why,
+if TfL renames a field, most docks are missing, or the counts stop changing for half an hour.
 
 ## Choices and trade-offs
 
 - **The page doesn't know the last hour.** Knowing it added less than one point, and would have needed a server
   running all day.
+- **Every 15 minutes, not 10.** That's the most often the free scheduler runs, and each run starts at a random
+  point in its 15 minutes. About 60% of predictions should land near enough to a later reading to be checked.
 - **LightGBM over XGBoost.** They scored the same, and LightGBM trained about 18 times faster here.
 - **Every input was known at the time.** A test changes all the future counts and checks that no past input moves.
 - **The same SQL runs on DuckDB and Snowflake.** DuckDB makes tests free and quick. On Snowflake's smallest
@@ -63,6 +70,8 @@ bikes train
 bikes page
 python -m http.server --directory site 8000     # open http://localhost:8000
 ```
+
+The recorder is in `site/api` and `site/live`. It needs `npm install --prefix site` and a `DATABASE_URL`.
 
 Tests: `pytest` and `node --test tests/*.test.mjs`. The second one checks that the browser gives the same
 answers as Python.
