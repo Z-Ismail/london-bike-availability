@@ -1,7 +1,7 @@
 """Build the 3D city behind the docks: a satellite photo, and tiles of buildings and streets.
 
-The photo is Copernicus Sentinel-2, taken on 25 May 2026. Buildings and streets are from Overture Maps,
-which includes OpenStreetMap. Needs tippecanoe (https://github.com/felt/tippecanoe).
+The photo is Copernicus Sentinel-2, taken on 25 May 2026. Buildings and streets are from Overture
+Maps, which includes OpenStreetMap. Needs tippecanoe (https://github.com/felt/tippecanoe).
 """
 
 import json
@@ -103,7 +103,8 @@ def fetch(con: duckdb.DuckDBPyConnection) -> None:
         (
             "pieces",
             "buildings/type=building_part",
-            "building_id as id, height, num_floors, coalesce(min_height, min_floor * 3.3) as min_height",
+            "building_id as id, height, num_floors, "
+            f"coalesce(min_height, min_floor * {FLOOR}) as min_height",
             "coalesce(height, num_floors) is not null",
         ),
         ("roads", "transportation/type=segment", "class, names.primary as name", ROADS),
@@ -118,7 +119,7 @@ def fetch(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def buildings(con: duckdb.DuckDBPyConnection, roofs: np.ndarray):
-    """Half of the buildings have no height, so those borrow the middle height of their neighbours."""
+    """Half the buildings have no height, so those borrow their neighbours' middle height."""
     west, south, east, north = CLOSE
     rows = con.execute(
         f"""
@@ -135,7 +136,8 @@ def buildings(con: duckdb.DuckDBPyConnection, roofs: np.ndarray):
         ),
         near as (
             select floor(x / 0.002) as gx, floor(y / 0.0013) as gy, median(known) as usual
-            from placed where known is not null and min_height is null group by all having count(*) >= 4
+            from placed where known is not null and min_height is null
+            group by all having count(*) >= 4
         )
         select ST_AsGeoJSON(shape), x, y, coalesce(min_height, 0),
             coalesce(known, case when area < 40 then 3 else least(coalesce(usual, 8), 18) end)
@@ -150,7 +152,7 @@ def buildings(con: duckdb.DuckDBPyConnection, roofs: np.ndarray):
         px = int(np.clip((x - west) / (east - west) * width, 1, width - 2))
         py = int(np.clip((north - y) / (north - south) * height, 1, height - 2))
         roof = roofs[py - 1 : py + 2, px - 1 : px + 2].mean((0, 1))
-        # Mostly stone, tinted by the photo, so trees and shadows don't make green or black buildings.
+        # Mostly stone, tinted by the photo, so trees and shadows don't make green buildings.
         grey = roof.mean() * 0.6 + roof * 0.4
         red, green, blue = (
             (grey * 0.38 + np.array([232, 222, 205]) * 0.62).round().astype(int) // 6 * 6
