@@ -47,5 +47,37 @@ function show(which) {
   document.querySelectorAll(".ahead button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === which)));
 }
 
-document.querySelectorAll(".ahead button").forEach((button, i) => button.addEventListener("click", () => show(i)));
+document.querySelectorAll(".ahead button").forEach((button, i) => button.addEventListener("click", () => { show(i); showLive(i); }));
 show(0);
+
+let live;
+function showLive(which) {
+  if (!live?.readings) return;
+  const minutes = results[which].minutes;
+  const time = new Date(live.latest).toLocaleString("en-GB", {
+    day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London",
+  });
+  const weeks = live.weeks.filter((w) => w.minutes === minutes && w.model_warnings_right !== null);
+  $("#live-now").textContent = weeks.length
+    ? `Share of warnings that were right, ${minutes} minutes ahead. The last reading was on ${time}.`
+    : `The page started saving its predictions on ${day(live.since)}. The first results will show here the next morning.`;
+  $("#live table").hidden = !weeks.length;
+  $("#live tbody").replaceChildren(...weeks.map((w) => {
+    const row = document.createElement("tr");
+    row.append(...[day(w.starts), pct(w.model_warnings_right), pct(w.rule_warnings_right)].map((text) => {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      return cell;
+    }));
+    return row;
+  }));
+  $("#live-how").textContent = "Every 15 minutes the page’s predictions are saved, then checked against the count nearest the arrival time.";
+  $("#live").hidden = false;
+}
+
+// The rest of the page works without this, so a failure only leaves the live part out.
+const answer = await fetch("api/live").catch(() => null);
+if (answer?.ok) {
+  live = await answer.json();
+  showLive([...document.querySelectorAll(".ahead button")].findIndex((b) => b.getAttribute("aria-pressed") === "true"));
+}
