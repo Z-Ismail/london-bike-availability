@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Will there be a bike?</title>
-<meta name="description" content="A live map of London's cycle hire docks, with the chance each one has a bike when you get there.">
+<meta name="description" content="London's cycle hire docks, live in 3D, with the chance each one has a bike when you get there.">
 <meta name="theme-color" content="#1f47b8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231f47b8'/><path d='M16 16V1a15 15 0 0 1 13 22.500z' fill='%23f0480c'/></svg>">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -26,8 +27,8 @@
 
 <main>
   <section id="map" aria-label="Map">
-    <div class="streets" aria-hidden="true"><img alt="" draggable="false"><img alt="" draggable="false"></div>
-    <canvas tabindex="0" role="application" aria-label="Map of docks. Arrow keys move it, plus and minus zoom. To choose a dock by name, use the search box."></canvas>
+    <div id="city"></div>
+    <p id="flag" aria-hidden="true" hidden></p>
 
     <div id="find">
       <label for="dock" class="unseen">Find a dock</label>
@@ -39,6 +40,7 @@
 
     <div id="tools">
       <button type="button" id="locate" aria-label="Use the dock nearest me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v5M12 18v5M1 12h5M18 12h5M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12"/></svg></button>
+      <button type="button" id="turn" aria-label="Turn the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 2v5h-5"/></svg></button>
       <button type="button" id="closer" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
       <button type="button" id="further" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
     </div>
@@ -89,7 +91,7 @@
 
     <a id="record" href="accuracy.html">How often is it right?</a>
     <footer>
-      <p>Powered by TfL Open Data. Past counts from CityBikes contributors, available from <a href="https://data.citybik.es">data.citybik.es</a>. Photo: contains modified Copernicus Sentinel data 2026, taken on 25 May and darkened here at night. Streets from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors and Overture Maps Foundation. Not run or endorsed by TfL.</p>
+      <p>Powered by TfL Open Data. Past counts from CityBikes contributors, available from <a href="https://data.citybik.es">data.citybik.es</a>. Photo: contains modified Copernicus Sentinel data 2026, taken on 25 May and darkened here at night. Buildings and streets from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors and Overture Maps Foundation. About half the building heights are estimates. Not run or endorsed by TfL.</p>
       <p id="age"></p>
     </footer>
   </div>

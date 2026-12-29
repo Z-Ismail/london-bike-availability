@@ -6,6 +6,10 @@ This predicts the chance that a dock will have a bike in 30 or 60 minutes. It le
 counts at about 800 London docks. The model runs inside the web page, using TfL's live counts, so there
 is no server to look after.
 
+The page is a 3D map of London. Each column is a dock: taller for more bikes, turning from blue to orange as
+it gets likelier to run out. Between 11pm and 6am there are no predictions, so it replays the real counts from
+Tuesday 10 November 2026 instead.
+
 **Try it:** https://london-bike-availability.vercel.app
 
 ## How often is it right?
@@ -63,9 +67,16 @@ python -m http.server --directory site 8000     # open http://localhost:8000
 Tests: `pytest` and `node --test tests/*.test.mjs`. The second one checks that the browser gives the same
 answers as Python.
 
+The city itself is built once by `scripts/build_city.py`, which needs `pip install -e '.[map]'` and
+[tippecanoe](https://github.com/felt/tippecanoe).
+
 ## Data
 
 - Powered by TfL Open Data. Not run or endorsed by TfL.
 - Bike-share data by CityBikes contributors and available from https://data.citybik.es, under the
-  [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The usual patterns in `site/data`
-  are derived from it and are under the same licence.
+  [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The usual patterns and the replayed
+  day in `site/data` are derived from it and are under the same licence.
+- Satellite photo: contains modified Copernicus Sentinel data 2026, taken on 25 May.
+- Buildings and streets: OpenStreetMap contributors and Overture Maps Foundation, under the same Open Database
+  License. About half the buildings have no recorded height, so those borrow the middle height of their neighbours.
+- The map is drawn with [MapLibre GL JS](https://maplibre.org). The typeface is Archivo, under the Open Font License.

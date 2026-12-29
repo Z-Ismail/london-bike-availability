@@ -1,5 +1,5 @@
 import { emptyChance, inputsFor, londonClock, parseLive, predicting, usualAt } from "./predict.js";
-import { DockMap, METRE, place } from "./map.js";
+import { DockMap } from "./map.js";
 import { isDark, londonMinutes } from "./sky.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -29,8 +29,7 @@ const slotTime = (s) => {
 const longDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
 
 function metres(a, b) {
-  const p = place(a), q = place(b);
-  return Math.hypot(p.x - q.x, p.y - q.y) / METRE;
+  return 1000 * Math.hypot(111.2 * (a.lat - b.lat), 69.3 * (a.lon - b.lon));
 }
 
 function chanceAt(index, clock, minutes = state.minutes) {
@@ -46,17 +45,14 @@ function slice(gone, r = 19) {
   return `M0 0V${-r}A${r} ${r} 0 ${gone > 0.5 ? 1 : 0} 1 ${r * Math.sin(turn)} ${-r * Math.cos(turn)}z`;
 }
 
-const sizeOf = (n) => Math.min(11, 3.5 + Math.sqrt(n) * 1.15);
-
 // The map shows one of three things: a real day being replayed, the chances ahead, or the bikes there now.
 function showMap(clock, open) {
   const dark = isDark(londonMinutes(new Date()), new Date());
   document.documentElement.classList.toggle("night", dark);
-  map.night = dark;
-  map.loadPictures().catch(() => {});
+  map.setNight(dark);
 
-  const now = (bikesThere) => (bikesThere === null ? null : { gone: bikesThere ? 0 : 1, size: bikesThere ? sizeOf(bikesThere) : 6.5 });
-  const key = [["", "Has bikes"], ["gone", "Empty"]];
+  const now = (bikesThere) => (bikesThere === null ? null : { gone: bikesThere ? 0 : 1, bikes: bikesThere });
+  const key = [["", "Has bikes"], ["gone", "Empty"], ["tall", "Taller: more bikes"]];
   if (state.replay !== null) {
     map.show(info.docks.map((_, i) => now(countAt(i, state.replay))));
     $("#what").textContent = `Replay: ${longDate(info.replay_date)}`;
@@ -65,9 +61,9 @@ function showMap(clock, open) {
     map.show(info.docks.map(() => null));
     $("#what").textContent = $("#clock").textContent = "";
   } else if (open) {
-    map.show(info.docks.map((_, i) => {
+    map.show(info.docks.map((d, i) => {
       const chance = chanceAt(i, clock);
-      return chance === null ? null : { gone: 1 - chance, size: chance < 0.75 ? 9 : 7 };
+      return chance === null ? null : { gone: 1 - chance, bikes: state.live.get(d.id).bikes };
     }));
     $("#what").textContent = `Chance of a bike in ${state.minutes} minutes`;
     $("#clock").textContent = time(new Date(Date.now() + state.minutes * 60_000));
@@ -134,6 +130,7 @@ function show() {
   $("#answer").hidden = false;
   $("#street").textContent = street.length ? street.reverse().join(", ") : area;
   $("#area").textContent = street.length ? area : "";
+  $("#flag").textContent = $("#street").textContent;
   showRack(dock, now);
   showReplay();
   $("#near").hidden = true;
@@ -240,7 +237,7 @@ function pause() {
 
 function play() {
   if (state.replay === null || state.replay >= info.slots - 1) state.replay = 0;
-  map.look(1390, 800, map.far);
+  map.tour();
   state.playing = setInterval(() => {
     if (state.replay >= info.slots - 1) return backToNow();
     seek(state.replay + 1);
@@ -250,6 +247,7 @@ function play() {
 
 function backToNow() {
   pause();
+  if (state.replay !== null) map.pick(state.index);
   state.replay = null;
   show();
 }
@@ -331,8 +329,9 @@ $("#slot").addEventListener("input", (event) => {
   pause();
   seek(Number(event.target.value));
 });
-$("#closer").addEventListener("click", () => map.zoom(1.5));
-$("#further").addEventListener("click", () => map.zoom(1 / 1.5));
+$("#closer").addEventListener("click", () => map.zoom(1));
+$("#turn").addEventListener("click", () => map.turn());
+$("#further").addEventListener("click", () => map.zoom(-1));
 
 $("#locate").addEventListener("click", () => {
   if (!info) return;
@@ -373,16 +372,16 @@ Promise.all([
   packed = new Uint8Array(usual);
   counts = new Uint8Array(day);
   models = { 30: m30, 60: m60 };
-  map = new DockMap($("#map"), info.docks, (index) => choose(index, true));
-  document.fonts.ready.then(() => map.wake());
   $("#replay-lead").textContent = `Watch bikes flow in and out of the City on ${longDate(info.replay_date)}, from real past counts.`;
   $("#age").textContent = `Usual patterns use counts up to ${longDate(info.usual_up_to)}.`;
   const find = (id) => info.docks.findIndex((d) => d.id === id);
   const wanted = Math.max(0, find(location.hash.slice(1)) >= 0 ? find(location.hash.slice(1)) : find(FIRST_DOCK));
   state.index = wanted;
-  map.look(...Object.values(place(info.docks[wanted])), 1.1, true);
-  map.picked = wanted;
+  map = new DockMap($("#map"), info.docks, {
+    index: wanted, night: isDark(londonMinutes(new Date()), new Date()), onPick: (index) => choose(index, true),
+  });
   await refresh();
+  await map.ready;
   // At night there is nothing to predict, so the page opens with the replay.
   if (!predicting(londonClock(new Date())) && !matchMedia("(prefers-reduced-motion: reduce)").matches) play();
   setInterval(() => document.hidden || refresh(), REFRESH_MS);
