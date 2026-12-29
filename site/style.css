@@ -105,7 +105,7 @@ footer { display: grid; gap: .5rem; font-size: .875rem; }
 
 @media (max-width: 30rem) { #key span:has(.tall) { display: none; } #tools button { width: 2.75rem; height: 2.75rem; } }
 @media (min-width: 56rem) {
-  main { display: grid; grid-template-columns: 27rem 1fr; height: 100vh; }
+  main:not(.record) { display: grid; grid-template-columns: 27rem 1fr; height: 100vh; }
   #map { order: 2; height: auto; }
   #side { overflow: auto; padding: 1.375rem 1.5rem 2rem; }
   #clock { font-size: 4.5rem; }
