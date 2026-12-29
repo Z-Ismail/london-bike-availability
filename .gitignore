@@ -11,3 +11,4 @@ dbt/dbt_packages/
 .env
 /logs/
 models/model_*.json
+node_modules/

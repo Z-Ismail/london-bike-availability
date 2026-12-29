@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["lhr1"],
+  "functions": {
+    "api/record.js": {
+      "includeFiles": "{data,live}/**",
+      "maxDuration": 120,
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    },
+    "api/score.js": {
+      "includeFiles": "{data,live}/**",
+      "maxDuration": 120,
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    },
+    "api/live.js": { "includeFiles": "{data,live}/**" }
+  },
+  "schedules": {
+    "record": { "schedule": "*/15 * * * *", "function": "api/record" },
+    "score": { "schedule": "30 2 * * *", "timezone": "Europe/London", "function": "api/score" }
+  }
+}
