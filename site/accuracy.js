@@ -64,7 +64,7 @@ function showLive(which) {
   $("#live table").hidden = !weeks.length;
   $("#live tbody").replaceChildren(...weeks.map((w) => {
     const row = document.createElement("tr");
-    row.append(...[day(w.starts), pct(w.model_warnings_right), pct(w.rule_warnings_right)].map((text) => {
+    row.append(...[day(w.starts).replace(/ \d{4}$/, ""), pct(w.model_warnings_right), pct(w.rule_warnings_right)].map((text) => {
       const cell = document.createElement("td");
       cell.textContent = text;
       return cell;
