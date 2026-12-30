@@ -71,7 +71,9 @@ function showLive(which) {
     }));
     return row;
   }));
-  $("#live-how").textContent = "Every 15 minutes the page’s predictions are saved, then checked against the count nearest the arrival time.";
+  const christmas = weeks.some((w) => w.starts === "2026-12-28");
+  $("#live-how").textContent = "Every 15 minutes the page’s predictions are saved, then checked against the count nearest the arrival time."
+    + (christmas ? " The model doesn’t know about holidays, so it warned too often in the week of 28 December." : "");
   $("#live").hidden = false;
 }
 

@@ -49,8 +49,10 @@ if TfL renames a field, most docks are missing, or the counts stop changing for 
 
 - **The page doesn't know the last hour.** Knowing it added less than one point, and would have needed a server
   running all day.
-- **Every 15 minutes, not 10.** That's the most often the free scheduler runs, and each run starts at a random
-  point in its 15 minutes. About 60% of predictions should land near enough to a later reading to be checked.
+- **Every 15 minutes, not 10.** That's the most often the free scheduler runs. Each run may start at any point in
+  its 15 minutes. On the first night the runs were evenly spaced, so nearly every prediction could be checked.
+- **It doesn't know about holidays.** Over Christmas the docks empty less often, and it warns too much. In a replay of
+  last Christmas it also lost its lead over the simple rule. By 5 January the lead was back.
 - **LightGBM over XGBoost.** They scored the same, and LightGBM trained about 18 times faster here.
 - **Every input was known at the time.** A test changes all the future counts and checks that no past input moves.
 - **The same SQL runs on DuckDB and Snowflake.** DuckDB makes tests free and quick. On Snowflake's smallest
