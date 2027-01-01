@@ -1,4 +1,4 @@
-# London Bike Availability Predictor
+# London Bike Forecast
 
 You're half an hour from a Santander Cycles dock that shows two bikes. Will one still be there when you arrive?
 
