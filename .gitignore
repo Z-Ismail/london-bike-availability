@@ -12,3 +12,4 @@ dbt/dbt_packages/
 /logs/
 models/model_*.json
 node_modules/
+dbt/.user.yml

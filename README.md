@@ -12,6 +12,10 @@ Tuesday 10 November 2026 instead.
 
 **Try it:** https://london-bike-availability.vercel.app
 
+Built with Python, dbt, DuckDB, Snowflake, LightGBM, JavaScript, MapLibre, Postgres, Vercel and Terraform.
+
+![The page: a 3D map of London with a column at each dock. Waterloo Station 3 has 28 bikes at 08:20, and a chance of over 99% that there will be one at 08:50.](docs/page.jpg)
+
 ## How often is it right?
 
 It was tested on 1 October to 12 November 2026, on weeks it hadn't trained on. The test covers docks that
@@ -31,15 +35,22 @@ Each method gives as many warnings as there were empty docks. Engineers call thi
 - **This isn't the final test.** These weeks also guided some choices along the way. The final score will come
   from the page's own live predictions, 4 to 31 January 2027, run once. The rules are in `docs/plan.md`.
 
-## How it works
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+  <img src="docs/architecture-light.png" alt="CityBikes counts are cleaned with dbt on DuckDB or Snowflake, and train a LightGBM model. The model runs in the browser on TfL's live feed and feeds a 3D map. A recorder saves live predictions to Postgres every 15 minutes, and a nightly check compares them with what happened.">
+</picture>
 
 1. **Load:** monthly counts come from the CityBikes archive: 29 million changes since November 2024.
 2. **Prepare:** dbt turns them into 86.7 million rows, one per dock every 10 minutes. It leaves out times when
    the feed was down or a dock was closed.
 3. **Train:** LightGBM starts from the simple rule's answer and learns where that rule goes wrong.
-4. **Predict:** the trained model is exported as plain numbers, and the page runs it with a live reading from TfL.
-5. **Record:** every 15 minutes, a scheduled job saves the live counts and what the page would say about them.
-6. **Check:** each night, every prediction is compared with the reading nearest its arrival time, at most
+4. **Test:** the model is scored on later weeks it hadn't trained on, against the simple rules.
+5. **Predict:** the trained model is exported as plain numbers, and the page runs it with a live reading from TfL.
+6. **Show:** the map draws every dock with its chance of a bike.
+7. **Record:** every 15 minutes, a scheduled job saves the live counts and what the page would say about them.
+8. **Check:** each night, every prediction is compared with the reading nearest its arrival time, at most
    5 minutes off. The simple rule is scored on the same docks.
 
 The job runs on Vercel and saves to Postgres on Neon, both on free plans. It sets a reading aside, and says why,
