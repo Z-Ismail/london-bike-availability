@@ -102,3 +102,8 @@ The city itself is built once by `scripts/build_city.py`, which needs `pip insta
 - Buildings and streets: OpenStreetMap contributors and Overture Maps Foundation, under the same Open Database
   License. About half the buildings have no recorded height, so those borrow the middle height of their neighbours.
 - The map is drawn with [MapLibre GL JS](https://maplibre.org). The typeface is Archivo, under the Open Font License.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The data, map and typeface keep the licences listed above, and
+`site/maplibre` keeps its own.
